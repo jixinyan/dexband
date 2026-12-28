@@ -1,0 +1,18 @@
+LeanRetarget 1.0.0 (MIT): let the action stage accept an object that is fixed to the world, here the piano.
+
+--- a/src/leanretarget/action_retarget/scene/build.py
++++ b/src/leanretarget/action_retarget/scene/build.py
+@@ -86,6 +86,13 @@ def materialize_action_problem(
+     for obj in source.objects.values():
+         world.remove(world.find(f"body[@name='{obj.body_name}']"))
+     world.extend(part_bodies)
++    # A fixed-root object is welded to the world in the source scene; its body is mocap now.
++    equality = root.find("equality")
++    if equality is not None:
++        removed = {obj.body_name for obj in source.objects.values()}
++        for weld in list(equality):
++            if weld.get("body1") in removed or weld.get("body2") in removed:
++                equality.remove(weld)
+     # Source keyframes contain the removed object DOFs.
+     keyframes = root.find("keyframe")
+     if keyframes is not None:
