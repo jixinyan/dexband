@@ -1,0 +1,23 @@
+LeanRetarget 1.0.0 (MIT): dense passages produce so many contact rows that the active-set solver asks for more shared
+memory than the GPU has and the run fails. Use the package's own interior-point solver for those.
+
+--- a/src/leanretarget/kinematic_retarget/lean_ik/gpu/lazy.py
++++ b/src/leanretarget/kinematic_retarget/lean_ik/gpu/lazy.py
+@@ -235,9 +235,14 @@ class LazyScreenedQp:
+                     # a batch of quadratic-size dual Gram matrices. The
+                     # matrix-free kernel keeps every row and the same KKT gate.
+                     options["matrix_free"] = True
+-                self.workspaces[count] = CapturedQp(
+-                    inputs, method="cuda_active", iterations=self.iterations, **options
+-                )
++                # Shared memory of the active-set kernel grows with the row count and stops fitting on
++                # the device (101 KB here) above ~6k rows. Use the dense interior-point solver there instead of failing.
++                if 16 * count + 8 * inputs[1].shape[1] + 5000 > 100_000:
++                    self.workspaces[count] = CapturedQp(inputs, iterations=32)
++                else:
++                    self.workspaces[count] = CapturedQp(
++                        inputs, method="cuda_active", iterations=self.iterations, **options
++                    )
+             x, stats = self.workspaces[count](inputs)
+             inaccurate = (
+                 (~torch.isfinite(x).all(-1))

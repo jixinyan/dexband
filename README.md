@@ -32,12 +32,14 @@ Note F1: right note, onset within 50 ms, each played note counted once; notes no
 | Piano, open loop | 20 ten-second excerpts, sealed until the end | 0.783 |
 | Piano, with the residual policy | the same 20 | **0.912** (all 20 improve, worst 0.689) |
 | Guitar | 36 excerpts | 0.824 (single notes 0.94, chords 0.84, two notes at once 0.70) |
-| Drums | 30 grooves | 0.98, on an earlier, smaller kit |
+| Drums | 30 grooves | 0.974 (median 0.993, worst 0.799) |
 
 What these numbers do not say:
 
-- The drum score was measured before the kit was changed to the standard sizes in this repository. On the standard kit the left
-  hand has less room and is slower (`scripts/drum_timing.py` measures it), so expect less on busy grooves.
+- The same 30 grooves were scored once before, on an earlier and smaller kit (0.98). The number above is for the standard-size
+  kit in this repository.
+- LeanRetarget's result depends slightly on the GPU. The piano scores above were prepared on an RTX PRO 6000. Eight
+  development excerpts prepared there score 0.950 with the policy, prepared on an RTX 5080 they score 0.935.
 - Everything is simulation. No part of it has run on a real robot.
 - The players are seated, with the pelvis fixed to the stool.
 - The drumsticks are fixed in closed hands and the pick to the index finger. In a version where the fingers really hold the
@@ -68,14 +70,15 @@ uv run dexband play examples/ode_to_joy.mid
 uv run dexband play song.mid --only piano --start 30 --seconds 9
 ```
 
-Played open loop, the example comes out like this: piano 93 of 94 notes, guitar 79 of 96, drums 105 of 107, one extra note each.
+The example comes out like this: piano 94 of 94 notes (93 without the policy), guitar 79 of 96, drums 105 of 107. The guitar and
+the drums each play one extra note.
 Twelve of the 17 missing guitar notes are the same one, the A that the index finger holds on the G string.
 
 The video, the sound and the recorded joint positions land in `work/`. General MIDI programs decide who plays what: 1-8 go to
 the pianist, 25-32 to the guitarist, channel 10 to the drummer. A file without a guitar goes to the pianist as a whole.
 
 Preparing a piano part takes two to three seconds per second of music on an RTX 5080, most of it LeanRetarget's inverse
-kinematics; `--reuse` keeps it.
+kinematics, and up to five in very dense passages; `--reuse` keeps it.
 `--open-loop` switches the policy off.
 
 ## Train the piano policy
@@ -103,7 +106,6 @@ dexband/
 
 ## License
 
-The code is under [Apache-2.0](LICENSE). The policy weights (`dexband/data/piano_residual.pt`, not uploaded yet: until then the
-piano plays open loop) were trained on excerpts of the MAESTRO dataset and are released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), like the dataset.
+The code is under [Apache-2.0](LICENSE). The policy weights (`dexband/data/piano_residual.pt`) were trained on excerpts of the MAESTRO dataset and are released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), like the dataset.
 [THIRD_PARTY.md](THIRD_PARTY.md) lists what DexBand builds on. `scripts/setup.sh` pins LeanRetarget 1.0.0, which its authors
 released under the MIT license; they changed the license afterwards, so read it before you move to a later version.

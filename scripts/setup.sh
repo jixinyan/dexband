@@ -25,8 +25,9 @@ fetch h2r-bench https://github.com/DexRetargetBench/h2r-bench.git 78a2a2d6748937
 # The Unitree G1 model (Apache-2.0).
 fetch mjlab https://github.com/mujocolab/mjlab.git ee7df0329cac999e9dec69415ee2346151fc9be9 src/mjlab/asset_zoo/robots/unitree_g1
 
-P=$ROOT/patches/lean-retarget-fixed-object.patch
-git -C "$DEPS/lean-retarget" apply --check "$P" 2>/dev/null && git -C "$DEPS/lean-retarget" apply "$P"
+for P in "$ROOT"/patches/lean-retarget-*.patch; do
+  git -C "$DEPS/lean-retarget" apply --reverse --check "$P" 2>/dev/null || git -C "$DEPS/lean-retarget" apply "$P"
+done
 (cd "$DEPS/lean-retarget" && uv sync --locked --no-dev)
 (cd "$DEPS/h2r-bench" && uv sync --locked --no-dev --extra mujoco)
 echo "Done. Next: uv sync && uv run dexband setup"

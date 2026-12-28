@@ -2,11 +2,12 @@
 
 import numpy as np
 import pytest
+import torch
 
 from dexband import band
 from dexband.drums import play as drums
 from dexband.guitar import play as guitar
-from dexband.paths import PIANIST_XML
+from dexband.paths import PIANIST_XML, POLICY
 
 pytestmark = pytest.mark.skipif(not all(p.exists() for p in band.SCENE.values()), reason="run `dexband setup` first")
 
@@ -39,3 +40,14 @@ def test_joining_the_scenes_changes_no_physics():
         W.bind(role, m)
         assert W.check[role] == []
     assert PIANIST_XML.exists() and W.m.nv == 334
+
+
+def test_policy_weights_load_and_stay_bounded():
+    from dexband.piano.ppo import Agent
+
+    sd = torch.load(POLICY, map_location="cpu", weights_only=True)
+    assert sd.pop("sc").shape == (2,)
+    agent = Agent(sd["norm.m"].numel(), sd["log_std"].numel())
+    agent.load_state_dict(sd)
+    a = agent.act(torch.zeros(1, sd["norm.m"].numel()))
+    assert a.shape == (1, 58) and torch.isfinite(a).all() and a.abs().max() <= 1

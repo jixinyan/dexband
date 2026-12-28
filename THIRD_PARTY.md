@@ -4,7 +4,7 @@ Nothing below is copied into this repository unless the table says so. `scripts/
 
 | Project | Used for | License |
 |---|---|---|
-| [LeanRetarget](https://github.com/lean-retarget/lean-retarget) 1.0.0, commit `20283a31` | hand motion and commands for the piano; `patches/lean-retarget-fixed-object.patch` changes seven lines of it | MIT, copyright 2026 The LeanRetarget Authors. Later versions have another license. |
+| [LeanRetarget](https://github.com/lean-retarget/lean-retarget) 1.0.0, commit `20283a31` | hand motion and commands for the piano; `patches/` holds two small changes to it | MIT, copyright 2026 The LeanRetarget Authors. Later versions have another license. |
 | [DexRetargetBench / h2r-bench](https://github.com/DexRetargetBench/h2r-bench) | task format | Apache-2.0 |
 | [mjlab](https://github.com/mujocolab/mjlab) | Unitree G1 model | Apache-2.0; the G1 model comes from Unitree Robotics (BSD-3-Clause) |
 | [Sharpa Wave](https://github.com/sharpa-robotics/sharpa-urdf-usd-xml) | hand model, as shipped with LeanRetarget's examples | Apache-2.0 |
